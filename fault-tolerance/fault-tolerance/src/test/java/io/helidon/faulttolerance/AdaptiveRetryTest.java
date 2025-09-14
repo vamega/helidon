@@ -174,8 +174,8 @@ class AdaptiveRetryTest {
 
         assertThat("Should succeed after retries", result, is("Success on attempt 4"));
         assertThat("Should have made 4 calls", callCount.get(), is(4));
-        // Should have consumed 1 token for attempt, then added 0.5 for success: 5.0 - 1.0 + 0.5 = 4.5
-        assertThat("Tokens after successful retry", adaptiveRetry.getCurrentTokens(), is(4.5));
+        // Should have consumed 1 token for each of 4 attempts, then added 0.5 for success: 5.0 - 4.0 + 0.5 = 1.5
+        assertThat("Tokens after successful retry", adaptiveRetry.getCurrentTokens(), is(1.5));
     }
 
     @Test
