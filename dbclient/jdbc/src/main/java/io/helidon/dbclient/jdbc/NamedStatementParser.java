@@ -138,8 +138,8 @@ class NamedStatementParser {
                                              //       switch to SINGLELN_COMMENT_BG state
                         MULTILN_COMMENT_BG,  // SLASH: not a named parameter but possible starting sequence of multi line comment,
                                              //        switch to MULTILN_COMMENT_BG state
-                        COLON,               // COLON: not a named parameter but possible beginning of another named parameter,
-                                             //        retry named parameter processing
+                        STATEMENT,           // COLON: double colon (::) - PostgreSQL cast syntax, not a parameter
+                                             //        go back to STATEMENT state
                         STATEMENT            // OTHER: can't be first character of named parameter, go back to STATEMENT state
                 },
                 // Transitions from PARAMETER state
@@ -320,9 +320,8 @@ class NamedStatementParser {
                     NamedStatementParser::addColonAndCopyChar, // SLASH: not a parameter, add delayed colon and copy current
                                                                //        statement character to output, no matter whether
                                                                //        it's comment or not
-                    NamedStatementParser::addColon,            // COLON: not a parameter, add delayed colon and delay current
-                                                               //        colon copying until it's obvious whether
-                                                               //        this is parameter or not
+                    NamedStatementParser::addColonAndCopyChar, // COLON: double colon (::) - PostgreSQL cast syntax,
+                                                               //        add both colons to output
                     NamedStatementParser::addColonAndCopyChar  // OTHER: not a parameter, add delayed colon and copy current
                                                                //        statement character to output
             },
