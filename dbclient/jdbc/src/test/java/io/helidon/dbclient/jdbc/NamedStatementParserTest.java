@@ -292,4 +292,18 @@ class NamedStatementParserTest {
         assertThat(convertedSql, is("SELECT * FROM table WHERE id = ?"));
         assertThat(parameters, contains(longParamName));
     }
+
+    @Test
+    void testPostgreSQLDoubleColonCastSyntax() {
+        // PostgreSQL uses :: for type casting, e.g., '123'::integer
+        // This tests how the parser handles this syntax
+        NamedStatementParser parser = new NamedStatementParser("SELECT '123'::integer, name FROM users WHERE id = :userId");
+
+        String convertedSql = parser.convert();
+        List<String> parameters = parser.namesOrder();
+
+        // Document what actually happens - this test may initially fail to show current behavior
+        assertThat(convertedSql, is("SELECT '123'::integer, name FROM users WHERE id = ?"));
+        assertThat(parameters, contains("userId"));
+    }
 }
