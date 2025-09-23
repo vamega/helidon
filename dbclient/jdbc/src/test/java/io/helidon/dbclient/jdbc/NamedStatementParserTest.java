@@ -136,13 +136,16 @@ class NamedStatementParserTest {
 
     @Test
     void testDoubleColon() {
+        // Double colon is now treated as PostgreSQL cast syntax, not as parameter
+        // The old behavior (:param -> :?) was an edge case that's unlikely to be used
         NamedStatementParser parser = new NamedStatementParser("SELECT * FROM table WHERE id = ::param");
 
         String convertedSql = parser.convert();
         List<String> parameters = parser.namesOrder();
 
-        assertThat(convertedSql, is("SELECT * FROM table WHERE id = :?"));
-        assertThat(parameters, contains("param"));
+        // :: is preserved (treated as cast syntax), no parameters extracted
+        assertThat(convertedSql, is("SELECT * FROM table WHERE id = ::param"));
+        assertThat(parameters, empty());
     }
 
     @Test
@@ -296,13 +299,13 @@ class NamedStatementParserTest {
     @Test
     void testPostgreSQLDoubleColonCastSyntax() {
         // PostgreSQL uses :: for type casting, e.g., '123'::integer
-        // This tests how the parser handles this syntax
+        // The parser should handle this correctly and NOT treat ::integer as a parameter
         NamedStatementParser parser = new NamedStatementParser("SELECT '123'::integer, name FROM users WHERE id = :userId");
 
         String convertedSql = parser.convert();
         List<String> parameters = parser.namesOrder();
 
-        // Document what actually happens - this test may initially fail to show current behavior
+        // Should preserve PostgreSQL cast syntax and only find the real parameter
         assertThat(convertedSql, is("SELECT '123'::integer, name FROM users WHERE id = ?"));
         assertThat(parameters, contains("userId"));
     }
